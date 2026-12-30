@@ -2,7 +2,7 @@
 
 A Trello Power-Up that adds time tracking to cards.
 
-Open **Timer** in a card's card-back menu to start, pause, resume, or stop tracked time. Stopping a timer creates an entry with its start time, end time, duration, and an editable notes field. Existing entries can have their start/end times and notes edited.
+Open a card to use the **Timer** section on the card back. Start, pause, resume, or stop tracked time directly in the card. Stopping a timer creates an entry in the **Activity** list with its start time, end time, duration, and an editable notes field. Existing entries can have their start/end times and notes edited.
 
 Hey there 👋
 

@@ -35,14 +35,6 @@ var formatTimerDuration = function(milliseconds) {
     .join(':');
 };
 
-var openTimerPopup = function(t) {
-  return t.popup({
-    title: 'Card Timer',
-    url: './timer.html',
-    height: 560
-  });
-};
-
 TrelloPowerUp.initialize({
   'card-badges': function(t) {
     return getTimerState(t).then(function(state) {
@@ -61,11 +53,15 @@ TrelloPowerUp.initialize({
       }];
     });
   },
-  'card-buttons': function() {
+  'card-back-section': function(t) {
     return [{
+      title: 'Timer',
       icon: GRAY_ICON,
-      text: 'Timer',
-      callback: openTimerPopup
+      content: {
+        type: 'iframe',
+        url: t.signUrl('./timer.html'),
+        height: 560
+      }
     }];
   }
 });
