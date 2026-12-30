@@ -79,6 +79,48 @@ t.getAll();
 var GLITCH_ICON = './images/glitch.svg';
 var WHITE_ICON = './images/icon-white.svg';
 var GRAY_ICON = './images/icon-gray.svg';
+var TIMER_ICON = './images/icon-gray.svg';
+
+var getTimerState = function(t) {
+  return t.get('card', 'shared', 'timerState')
+  .catch(function() {
+    return null;
+  })
+  .then(function(state) {
+    return state || { active: null, entries: [] };
+  });
+};
+
+var formatTimerDuration = function(milliseconds) {
+  var seconds = Math.max(0, Math.floor((milliseconds || 0) / 1000));
+  var hours = Math.floor(seconds / 3600);
+  var minutes = Math.floor((seconds % 3600) / 60);
+  var remainingSeconds = seconds % 60;
+
+  return [hours, minutes, remainingSeconds]
+    .map(function(value) { return ('0' + value).slice(-2); })
+    .join(':');
+};
+
+var getActiveElapsed = function(active) {
+  if (!active) {
+    return 0;
+  }
+
+  var elapsed = active.accumulatedMs || 0;
+  if (active.runningSince) {
+    elapsed += Math.max(0, Date.now() - new Date(active.runningSince).getTime());
+  }
+  return elapsed;
+};
+
+var openTimerPopup = function(t) {
+  return t.popup({
+    title: 'Card Timer',
+    url: './timer.html',
+    height: 560
+  });
+};
 
 var randomBadgeColor = function() {
   return ['green', 'yellow', 'red', 'none'][Math.floor(Math.random() * 4)];
@@ -90,7 +132,27 @@ var getBadges = function(t){
   .then(function(cardName){
     console.log('We just loaded the card name for fun: ' + cardName);
     
-    return [{
+    return getTimerState(t).then(function() {
+      return [{
+      dynamic: function(){
+        return getTimerState(t).then(function(state) {
+          var activeElapsed = getActiveElapsed(state.active);
+          var totalDuration = (state.entries || []).reduce(function(sum, entry) {
+            return sum + (entry.durationMs || 0);
+          }, activeElapsed);
+
+          return {
+            title: state.active
+              ? (state.active.runningSince ? 'Timer running' : 'Timer paused')
+              : 'Time tracked',
+            text: formatTimerDuration(totalDuration),
+            icon: TIMER_ICON,
+            color: state.active && state.active.runningSince ? 'green' : null,
+            refresh: 10
+          };
+        });
+      }
+    }, {
       // dynamic badges can have their function rerun after a set number
       // of seconds defined by refresh. Minimum of 10 seconds.
       dynamic: function(){
@@ -134,6 +196,7 @@ var getBadges = function(t){
       url: 'https://trello.com/home',
       target: 'Trello Landing Page' // optional target for above url
     }];
+    });
   });
 };
 
@@ -332,6 +395,10 @@ TrelloPowerUp.initialize({
   },
   'card-buttons': function(t, options) {
     return [{
+      icon: GRAY_ICON,
+      text: 'Timer',
+      callback: openTimerPopup
+    }, {
       // usually you will provide a callback function to be run on button click
       // we recommend that you use a popup on click generally
       icon: GRAY_ICON, // don't use a colored icon here
