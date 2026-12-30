@@ -41,7 +41,8 @@ var getElapsed = function(active, now) {
 var saveState = function() {
   return t.set('card', 'shared', 'timerState', state)
   .catch(function(error) {
-    window.alert('Could not save the timer. The card data may be too large.');
+    window.alert('Could not save the timer. Check your card permissions and try again.');
+    console.error('Unable to save timer state', error);
     throw error;
   });
 };
@@ -72,28 +73,67 @@ var escapeHtml = function(value) {
     .replace(/'/g, '&#039;');
 };
 
+var formatEntryTime = function(iso) {
+  if (!iso) {
+    return '';
+  }
+  var date = new Date(iso);
+  if (isNaN(date.getTime())) {
+    return '';
+  }
+  return date.toLocaleString([], {
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit'
+  });
+};
+
 var renderEntries = function() {
   if (!state.entries.length) {
-    elements.entries.innerHTML = '<div class="empty-state">No time entries yet.</div>';
+    elements.entries.innerHTML = '<div class="empty-state">No history yet.</div>';
     return;
   }
 
   var entriesHtml = state.entries.slice().reverse().map(function(entry) {
+    var notes = (entry.notes || '').trim();
+    var startTime = formatEntryTime(entry.startTime);
+    var endTime = formatEntryTime(entry.endTime);
+
     return [
       '<div class="entry" data-entry-id="' + escapeHtml(entry.id) + '">',
-      '  <label>Start',
-      '    <input class="start-time" type="datetime-local" value="' + escapeHtml(toLocalInputValue(entry.startTime)) + '">',
-      '  </label>',
-      '  <label>End',
-      '    <input class="end-time" type="datetime-local" value="' + escapeHtml(toLocalInputValue(entry.endTime)) + '">',
-      '  </label>',
-      '  <div class="entry-duration">' + escapeHtml(formatDuration(entry.durationMs)) + '</div>',
-      '  <label class="notes">Notes',
-      '    <input class="notes-text" type="text" value="' + escapeHtml(entry.notes) + '" placeholder="What did you work on?">',
-      '  </label>',
-      '  <div class="entry-actions">',
-      '    <button class="save-entry" type="button">Save</button>',
-      '    <button class="delete-entry mod-danger" type="button">Delete</button>',
+      '  <div class="entry-summary">',
+      '    <div class="entry-summary-main">',
+      '      <div class="entry-duration">' + escapeHtml(formatDuration(entry.durationMs)) + '</div>',
+      '      <div class="entry-notes">' + escapeHtml(notes || 'No notes') + '</div>',
+      '    </div>',
+      '    <div class="entry-summary-side">',
+      '      <div class="entry-time">' + escapeHtml(startTime) + ' - ' + escapeHtml(endTime) + '</div>',
+      '      <button class="edit-entry icon-button" type="button" aria-expanded="false" title="Edit" aria-label="Edit">',
+      '        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5V20h3.5L17.9 9.6l-3.5-3.5L4 16.5zm16.7-9.2c.4-.4.4-1 0-1.4l-2.1-2.1a1 1 0 0 0-1.4 0l-1.7 1.7 3.5 3.5 1.7-1.7z"/></svg>',
+      '      </button>',
+      '    </div>',
+      '  </div>',
+      '  <div class="entry-editor" hidden>',
+      '    <div class="entry-fields">',
+      '      <label>Start',
+      '        <input class="start-time" type="datetime-local" value="' + escapeHtml(toLocalInputValue(entry.startTime)) + '">',
+      '      </label>',
+      '      <label>End',
+      '        <input class="end-time" type="datetime-local" value="' + escapeHtml(toLocalInputValue(entry.endTime)) + '">',
+      '      </label>',
+      '      <label class="notes">Notes',
+      '        <input class="notes-text" type="text" value="' + escapeHtml(notes) + '" placeholder="What did you work on?">',
+      '      </label>',
+      '    </div>',
+      '    <div class="entry-actions">',
+      '      <button class="delete-entry icon-button mod-danger" type="button" title="Delete" aria-label="Delete">',
+      '        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2h8l1 2h4v2H3V4h4l1-2zm-2 6h12l-1 12H7L6 8zm3 2v8h2v-8H9zm4 0v8h2v-8h-2z"/></svg>',
+      '      </button>',
+      '      <button class="save-entry icon-button mod-primary" type="button" title="Save" aria-label="Save">',
+      '        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7l-4-4zm-5 16a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm3-10H5V5h10v4z"/></svg>',
+      '      </button>',
+      '    </div>',
       '  </div>',
       '</div>'
     ].join('');
@@ -103,8 +143,23 @@ var renderEntries = function() {
 
   Array.prototype.forEach.call(elements.entries.querySelectorAll('.entry'), function(entryElement) {
     var entryId = entryElement.getAttribute('data-entry-id');
+    var editButton = entryElement.querySelector('.edit-entry');
+    var editor = entryElement.querySelector('.entry-editor');
 
-    entryElement.querySelector('.save-entry').addEventListener('click', function() {
+    editButton.addEventListener('click', function() {
+      var isExpanded = editButton.getAttribute('aria-expanded') === 'true';
+      editButton.setAttribute('aria-expanded', isExpanded ? 'false' : 'true');
+      editor.hidden = isExpanded;
+      editButton.title = isExpanded ? 'Edit' : 'Close';
+      editButton.setAttribute('aria-label', isExpanded ? 'Edit' : 'Close');
+      editButton.innerHTML = isExpanded
+        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5V20h3.5L17.9 9.6l-3.5-3.5L4 16.5zm16.7-9.2c.4-.4.4-1 0-1.4l-2.1-2.1a1 1 0 0 0-1.4 0l-1.7 1.7 3.5 3.5 1.7-1.7z"/></svg>'
+        : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5l5.6 5.6L17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z"/></svg>';
+      t.sizeTo('#content');
+    });
+
+    entryElement.querySelector('.save-entry').addEventListener('click', function(event) {
+      var saveButton = event.currentTarget;
       var startTime = toIsoValue(entryElement.querySelector('.start-time').value);
       var endTime = toIsoValue(entryElement.querySelector('.end-time').value);
 
@@ -129,12 +184,22 @@ var renderEntries = function() {
       entry.durationMs = durationMs;
       entry.notes = entryElement.querySelector('.notes-text').value.trim();
 
+      saveButton.disabled = true;
+
       saveState()
-      .then(renderEntries)
-      .then(function() { t.sizeTo('#content'); });
+      .then(function() {
+        renderEntries();
+        t.sizeTo('#content');
+      })
+      .catch(function() {
+        saveButton.disabled = false;
+      });
     });
 
     entryElement.querySelector('.delete-entry').addEventListener('click', function() {
+      if (!window.confirm('Delete this activity entry?')) {
+        return;
+      }
       state.entries = state.entries.filter(function(item) { return item.id !== entryId; });
       saveState()
       .then(renderEntries)

@@ -35,23 +35,46 @@ var formatTimerDuration = function(milliseconds) {
     .join(':');
 };
 
-TrelloPowerUp.initialize({
-  'card-badges': function(t) {
-    return getTimerState(t).then(function(state) {
-      var elapsed = getActiveElapsed(state.active);
-      var totalDuration = (state.entries || []).reduce(function(sum, entry) {
-        return sum + (entry.durationMs || 0);
-      }, elapsed);
+var getCardBadges = function(t) {
+  return getTimerState(t).then(function(state) {
+    var elapsed = getActiveElapsed(state.active);
+    var totalDuration = (state.entries || []).reduce(function(sum, entry) {
+      return sum + (entry.durationMs || 0);
+    }, elapsed);
 
-      return [{
-        title: state.active
-          ? (state.active.runningSince ? 'Timer running' : 'Timer paused')
-          : 'Time tracked',
-        text: formatTimerDuration(totalDuration),
-        icon: GRAY_ICON,
-        color: state.active && state.active.runningSince ? 'green' : null
-      }];
-    });
+    return [{
+      title: state.active
+        ? (state.active.runningSince ? 'Timer running' : 'Timer paused')
+        : 'Time tracked',
+      text: formatTimerDuration(totalDuration),
+      icon: GRAY_ICON,
+      color: state.active && state.active.runningSince ? 'green' : null
+    }];
+  });
+};
+
+TrelloPowerUp.initialize({
+  'list-actions': function(t) {
+    return [{
+      icon: GRAY_ICON,
+      text: 'Timesheet',
+      callback: function(t) {
+        return t.popup({
+          title: 'Timesheet',
+          url: t.signUrl('./report.html'),
+          height: 620
+        });
+      }
+    }];
+  },
+  'card-badges': function(t) {
+    return getCardBadges(t);
+  },
+  'card-detail-badges': function(t) {
+    return getCardBadges(t);
+  },
+  'card-buttons': function() {
+    return [];
   },
   'card-back-section': function(t) {
     return [{

@@ -12,15 +12,23 @@
         <div id="timerStatus" class="timer-status">No timer running</div>
         <div id="timerDisplay" class="timer-display">00:00:00</div>
         <div class="timer-actions">
-          <button id="start" class="mod-primary" type="button">Start</button>
-          <button id="pause" type="button">Pause</button>
-          <button id="resume" type="button">Resume</button>
-          <button id="stop" class="mod-danger" type="button">Stop</button>
+          <button id="start" class="icon-button mod-primary" type="button" title="Start" aria-label="Start">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button id="pause" class="icon-button" type="button" title="Pause" aria-label="Pause">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          </button>
+          <button id="resume" class="icon-button" type="button" title="Resume" aria-label="Resume">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button id="stop" class="icon-button mod-danger" type="button" title="Stop" aria-label="Stop">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+          </button>
         </div>
       </section>
 
       <section class="entries-panel">
-        <h3>Activity</h3>
+        <h3>History</h3>
         <div id="entries" class="entries"></div>
       </section>
     </main>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="https://p.trellocdn.com/power-up.min.css">
+    <link rel="stylesheet" href="./css/report.css">
+    <script src="https://p.trellocdn.com/power-up.min.js"></script>
+  </head>
+  <body>
+    <main id="report">
+      <header class="report-header">
+        <div>
+          <h1 id="reportTitle">Timesheet</h1>
+          <p id="reportSummary">Loading board history...</p>
+        </div>
+        <button id="printReport" class="report-print" type="button" title="Print report" aria-label="Print report">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v5h3a2 2 0 0 1 2 2v7h-5v4H6v-4H1v-7a2 2 0 0 1 2-2h3V3zm2 2v3h8V5H8zm8 12H8v3h8v-3zm3-5H3v5h3v-3h12v3h3v-5z"/></svg>
+        </button>
+      </header>
+      <div id="reportContent" class="report-content">
+        <div class="report-loading">Loading cards...</div>
+      </div>
+      <footer id="reportGenerated" class="report-generated"></footer>
+    </main>
+    <script src="./js/report.js"></script>
+  </body>
+</html>
