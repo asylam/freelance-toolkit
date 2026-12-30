@@ -1,8 +1,8 @@
-# Trello Power-Up Template
+# Freelance Toolkit Card Timer
 
-## Card timer
+A Trello Power-Up that adds time tracking to cards.
 
-Open **Timer** in a card's card-back menu to start, pause, resume, or stop tracked time. Stopping a timer creates an entry with its start time, end time, duration, and an editable notes field. Existing entries can also have their start/end times and notes edited.
+Open **Timer** in a card's card-back menu to start, pause, resume, or stop tracked time. Stopping a timer creates an entry with its start time, end time, duration, and an editable notes field. Existing entries can have their start/end times and notes edited.
 
 Hey there 👋
 
